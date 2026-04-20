@@ -1,0 +1,26 @@
+services:
+  yt-converter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yt-converter
+    restart: unless-stopped
+    volumes:
+      - ./downloads:/app/downloads
+    environment:
+      - TZ=Asia/Dubai
+      - YT_API_TOKEN=${YT_API_TOKEN}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=podman"
+      - "traefik.http.routers.yt.rule=Host(`yt.rsap.sh`)"
+      - "traefik.http.routers.yt.entrypoints=websecure"
+      - "traefik.http.routers.yt.tls=true"
+      - "traefik.http.routers.yt.tls.certresolver=lets-encrypt"
+      - "traefik.http.services.yt.loadbalancer.server.port=8080"
+    networks:
+      - podman
+
+networks:
+  podman:
+    external: true
